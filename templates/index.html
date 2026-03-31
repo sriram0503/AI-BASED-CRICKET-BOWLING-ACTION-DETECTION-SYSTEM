@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRICKET AI | Advanced Action Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 40px 20px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            margin-top: 10px;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 210, 255, 0.3);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0, 210, 255, 0.2);
+        }
+
+        .btn-predict:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .btn-predict:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .preview-pane {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 16px;
+            background: black;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .result-panel {
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .status-legal {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-illegal {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 210, 255, 0.05);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loader-ring {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>CRICKET ANALYTICS AI</h1>
+        <p>Biomechanical Action Recognition & Professional Style Detection <br> <span style="font-size:0.8rem; opacity:0.6">[Top Category Performance: <span id="bestCategory">...</span>]</span></p>
+    </div>
+
+    <div class="main-container">
+        <!-- Input Controls -->
+        <div class="card">
+            <h2><span style="color:var(--primary)">01.</span> Configure AI</h2>
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>BOWLING STYLE</label>
+                    <select id="style" name="style" required>
+                        <option value="Fast Bowling">Fast Bowling</option>
+                        <option value="Leg Spin">Leg Spin</option>
+                        <option value="Off Spin">Off Spin</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label>UPLOAD FOOTAGE (.MP4, .AVI)</label>
+                    <input type="file" name="video" accept="video/*" required id="fileInput">
+                </div>
+
+                <button type="submit" class="btn-predict" id="submitBtn">START ANALYSIS</button>
+            </form>
+
+
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="card preview-pane">
+            <h2><span style="color:var(--primary)">02.</span> Live prediction</h2>
+
+            <video id="videoPreview" controls></video>
+
+            <div id="loader" class="loader">
+                <div class="loader-ring"></div>
+                <p style="margin-top: 15px; font-weight: 300;">Extracting Biometrics...</p>
+            </div>
+
+            <div id="resultPanel" class="result-panel">
+                <div id="statusBadge" class="status-badge">LEGAL ACTION</div>
+
+                <h3 id="resStyle" style="margin: 0; font-size: 1.8rem; font-weight: 700;"></h3>
+                <p id="resAnalysis" style="opacity: 0.7; margin: 10px 0; line-height: 1.6;"></p>
+
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value" id="resConfidence">98.2%</div>
+                        <div class="metric-label">AI CONFIDENCE</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="resStatus">PASS</div>
+                        <div class="metric-label">ICC VALIDATION</div>
+                    </div>
+                </div>
+
+                <div class="feedback-box">
+                    <strong
+                        style="display: block; margin-bottom: 5px; color: var(--primary); text-transform: uppercase; font-size: 0.75rem;">Coach
+                        AI Observations:</strong>
+                    <span id="resFeedback">Wait for delivery analysis...</span>
+                </div>
+            </div>
+
+            <div id="emptyState" style="text-align: center; padding: 60px 20px; opacity: 0.3;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <p>Upload a video to see the magic</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('fileInput');
+        const videoPreview = document.getElementById('videoPreview');
+        const resultPanel = document.getElementById('resultPanel');
+        const emptyState = document.getElementById('emptyState');
+        const loader = document.getElementById('loader');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            // UI Reset
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'ANALYZING BIOMETRICS...';
+            emptyState.style.display = 'none';
+            resultPanel.style.display = 'none';
+            videoPreview.style.display = 'none';
+            loader.style.display = 'block';
+
+            // Local Preview
+            videoPreview.src = URL.createObjectURL(file);
+            videoPreview.style.display = 'block';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+
+                loader.style.display = 'none';
+                resultPanel.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'START ANALYSIS';
+
+                if (data.error) {
+                    alert("Error: " + data.error);
+                } else {
+                    // Update Content
+                    document.getElementById('resStyle').textContent = data.predicted_style;
+                    document.getElementById('resAnalysis').textContent = data.analysis_note;
+                    document.getElementById('resConfidence').textContent = data.confidence.split(' ')[0];
+                    document.getElementById('resFeedback').textContent = data.feedback;
+                    document.getElementById('bestCategory').textContent = data.best_category.toUpperCase();
+
+                    // Status Badge Logic
+                    const badge = document.getElementById('statusBadge');
+                    const statusText = document.getElementById('resStatus');
+
+                    if (data.action_status.includes("Illegal")) {
+                        badge.className = 'status-badge status-illegal';
+                        badge.textContent = 'ILLEGAL ACTION';
+                        statusText.textContent = 'FAIL';
+                        statusText.style.color = 'var(--danger)';
+                    } else if (data.predicted_style === "Non-Cricket Content") {
+                        badge.className = 'status-badge status-warning';
+                        badge.textContent = 'REJECTED';
+                        statusText.textContent = 'INVALID';
+                        statusText.style.color = 'var(--warning)';
+                    } else {
+                        badge.className = 'status-badge status-legal';
+                        badge.textContent = 'LEGAL ACTION';
+                        statusText.textContent = 'PASS';
+                        statusText.style.color = 'var(--success)';
+                    }
+                }
+            } catch (err) {
+                alert("Analysis failed. Please check server connection.");
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'START ANALYSIS';
+            }
+        });
+
+        // Initialize metrics update
+        fetch('/metrics')
+            .then(res => res.json())
+            .then(data => {
+                if (data.best_predictable && document.getElementById('bestCategory')) {
+                    document.getElementById('bestCategory').textContent = data.best_predictable.toUpperCase();
+                }
+            })
+            .catch(err => console.log("Metrics not available yet"));
+    </script>
+</body>
+
+</html>

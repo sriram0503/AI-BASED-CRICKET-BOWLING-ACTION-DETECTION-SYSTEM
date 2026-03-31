@@ -1,0 +1,18 @@
+# Large Data & Models
+*.npz
+*.keras
+uploads/
+data_reorganized/
+archive/
+*.mp4
+*.avi
+
+# Python & Environment
+venv/
+__pycache__/
+*.pyc
+
+# IDE Settings
+.vscode/
+.idea/
+.gemini/
